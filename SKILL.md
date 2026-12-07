@@ -18,3 +18,24 @@ Do not silently deduplicate. A duplicate may be legitimate, or choosing which ro
 ## Worked check
 
 Left keys: A, A, B, C. Right keys: A, A, C, D. The inner join has five rows: four for A and one for C. The left join has six after adding B. The full join has seven after adding D. A many-to-one contract fails because A occurs twice on the right.
+
+## Estimate a CSV join before running it
+
+Run the included Python helper from the skill folder. Repeat the key option for
+each column of a composite key. Both CSV files must use the specified headers.
+
+```sh
+python scripts/csv_preflight.py left.csv right.csv --key account --key scope --blank-policy sql
+```
+
+Choose `sql` to treat a key with any empty field as unmatchable, or `literal`
+to match empty strings just like other values. The helper compares exact
+strings in UTF-8 CSV files, including whitespace and leading zeros. If the
+actual join casts values, normalizes text, uses a different collation, or
+applies additional predicates, account for those differences separately.
+
+The report gives inner, left, and full row counts, unmatched input counts, and
+the five largest duplicate match groups by default. The groups include key
+values, so use `--top 0` if you need to share only aggregate counts. The
+helper reads the input files without modifying them and stores counts per
+distinct key in memory.
